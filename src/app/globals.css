@@ -1,5 +1,18 @@
-
 @import "tailwindcss";
+
+/* ---------- Design tokens ---------- */
+@theme inline {
+  --color-navy: #101d36;
+  --color-navy-deep: #0b1527;
+  --color-blue: #244a70;
+  --color-gold: #c18b48;
+  --color-gold-deep: #8a5a1f; /* AA-safe gold for small text on white/light */
+  --color-light: #eaf0f6;
+  --color-ink-muted: #5a6678; /* secondary text on light backgrounds */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
 
 :root {
   --navy: #101d36;
@@ -8,20 +21,27 @@
   --light: #eaf0f6;
   --foreground: #263449;
   --background: #ffffff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
-  box-sizing: border-box;
-}
-
+/* ---------- Base ---------- */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* fixed navbar offset for anchor links */
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
 }
 
 button,
@@ -32,4 +52,64 @@ a {
 ::selection {
   background: var(--navy);
   color: white;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- Scroll reveal (used by <Reveal />) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Entrance animation (for above-the-fold, e.g. Hero) ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.8s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
